@@ -437,11 +437,11 @@ function wptravel_custom_calendar_shortcode($atts) {
         }
 
         #wp-trip-calendar .fc-scrollgrid-sync-table{
-            height: 600px !important;
+            height: 575px !important;
         }
 
         #wp-trip-calendar .fc-view-harness.fc-view-harness-active{
-            height: 640px !important;
+            height: 610px !important;
         }
 
         #wp-trip-calendar .fc-col-header {
@@ -870,6 +870,23 @@ function wptravel_custom_calendar_shortcode($atts) {
     
 
     <style>
+
+    .wp-travel-cal-layout #monthList{
+        margin-left: 0px !important;
+    }
+
+    .wp-travel-cal-layout #monthList li{
+        padding: 8px 0px !important;
+    }
+
+    .wp-travel-cal-layout #monthList li.active{
+        padding: 10px 5px !important;
+    }
+
+    .wp-travel-cal-layout .has-event{
+        border: 2px solid orange;
+    }
+
     .calendar-popup {
         display: none;
         position: fixed;
@@ -879,6 +896,8 @@ function wptravel_custom_calendar_shortcode($atts) {
         padding: 20px;
         overflow-y: auto;
     }
+
+    
 
     .calendar-popup.is-open {
         display: flex;
@@ -893,7 +912,7 @@ function wptravel_custom_calendar_shortcode($atts) {
         max-width: 1200px;
         max-height: 90vh;
         overflow-y: auto;
-        padding: 50px;
+        padding: 10px;
         border-radius: 8px;
         display: grid;
     }
@@ -908,6 +927,7 @@ function wptravel_custom_calendar_shortcode($atts) {
         cursor: pointer;
         line-height: 1;
         width: 52px;
+        color: #fff;
     }
 
     .calendar-popup-btn {
@@ -925,9 +945,10 @@ function wptravel_custom_calendar_shortcode($atts) {
 
     .wp-travel-cal-layout {
         display: grid;
-        grid-template-columns: 220px 1fr 350px;
+        grid-template-columns: 220px 1fr 300px;
         height: 100%;
         font-family: sans-serif;
+        border-radius: 8px;
     }
 
     .wp-travel-cal-layout #monthTitle{
@@ -945,6 +966,7 @@ function wptravel_custom_calendar_shortcode($atts) {
         background: #6b8e23;
         color: #fff;
         padding: 20px;
+        border-radius: 8px 0 0 8px;
     }
 
     .wp-travel-cal-layout .cal-sidebar #year{
@@ -1023,6 +1045,7 @@ function wptravel_custom_calendar_shortcode($atts) {
     .wp-travel-cal-layout .cal-trips {
         background: #f7f7f7;
         padding: 20px;
+        border-radius: 0 8px 8px 0;
         
     }
 
@@ -1377,7 +1400,7 @@ $calendar_day_names = apply_filters(
 
                 html += `
                     <div
-                        class="day ${isToday}"
+                        class="day ${isToday} ${hasEvent ? 'has-event' : ''}"
                         data-date="${date}"
                     >
                         ${d}
@@ -1913,7 +1936,7 @@ function wptravel_custom_calendar_shortcode_legacy($atts) {
     <style>
     .wp-travel-cal-layout {
         display: grid;
-        grid-template-columns: 220px 1fr 350px;
+        grid-template-columns: 220px 1fr 300px;
         height: 100%;
         font-family: sans-serif;
     }
@@ -2218,7 +2241,7 @@ function wptravel_custom_calendar_shortcode_legacy($atts) {
                 const isToday = date === todayStr ? 'today' : '';
 
                 html += `
-                    <div class="day ${isToday}" data-date="${date}">
+                    <div class="day ${isToday} ${hasEvent ? 'has-event' : ''}" data-date="${date}">
                         ${d}
                         ${hasEvent ? '<div class="dot"></div>' : ''}
                     </div>

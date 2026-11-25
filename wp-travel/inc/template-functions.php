@@ -2407,22 +2407,22 @@ function wptravel_archive_filter_by( $submission_get = array() ) {
 			$trip_date = ! empty( $submission_get['trip_date'] ) ? $submission_get['trip_date'] : '';
 			$trip_name = ! empty( $submission_get['trip_name'] ) ? $submission_get['trip_name'] : apply_filters( 'wp_travel_list_trips_orders', '' );
 
-		if ( is_tax( array( 'itinerary_types', 'travel_locations', 'travel_keywords', 'activity' ) ) ) {
+		// if ( is_tax( array( 'itinerary_types', 'travel_locations', 'travel_keywords', 'activity' ) ) ) {
 
-			$wt_taxonomy = get_query_var( 'taxonomy' );
-			$wt_term     = get_query_var( 'term' );
+		// 	$wt_taxonomy = get_query_var( 'taxonomy' );
+		// 	$wt_term     = get_query_var( 'term' );
 
-			switch ( $wt_taxonomy ) {
-				case 'travel_locations':
-					$location = $wt_term;
-					break;
-				case 'itinerary_types':
-					$type = $wt_term;
-					break;
-				default:
-					break;
-			}
-		}
+		// 	switch ( $wt_taxonomy ) {
+		// 		case 'travel_locations':
+		// 			$location = $wt_term;
+		// 			break;
+		// 		case 'itinerary_types':
+		// 			$type = $wt_term;
+		// 			break;
+		// 		default:
+		// 			break;
+		// 	}
+		// }
 
 		$enable_filter_price = apply_filters( 'wp_travel_post_filter_by_price', true );
 		if ( $enable_filter_price ) : ?>
@@ -2601,7 +2601,7 @@ function wptravel_archive_listing_sidebar() {
  * @return void
  */
 function wptravel_posts_filter( $query ) {
-
+	
 	if ( ! WP_Travel::verify_nonce( true ) && !is_admin()) {	
 
 		// $current_url = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' ? "https" : "http") . "://$_SERVER[HTTP_HOST]$_SERVER[REQUEST_URI]";
@@ -2781,6 +2781,8 @@ function wptravel_posts_filter( $query ) {
 				);
 				
 			}
+
+
 			$query->set( 'tax_query', $current_tax );
 
 			if ( ! $enabled_react && ( isset( $submission_get['trip_date'] ) && '' != $submission_get['trip_date'] ) ) {
@@ -2808,7 +2810,7 @@ function wptravel_posts_filter( $query ) {
 				$query->set( 's', $submission_get['wts'] );
 			}
 			
-
+			
 			$query->set( 'meta_query', array( $current_meta ) );
 		}
 	}

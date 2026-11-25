@@ -240,6 +240,7 @@ class WpTravel_Helpers_Trip_Pricing_Categories {
 				array(
 					'%s',
 					'%s',
+					'%s',
 					'%d',
 					'%d',
 					'%s',
@@ -301,6 +302,7 @@ class WpTravel_Helpers_Trip_Pricing_Categories {
 			array(
 				'%d',
 				'%d',
+				'%s',
 				'%s',
 				'%s',
 				'%d',

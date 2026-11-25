@@ -7,6 +7,10 @@
 
 function wptravel_book_now() {
 
+	// if( isset( $_POST['wp_travel_payment_gateway'] ) && $_POST['wp_travel_payment_gateway'] == 'razorpay_checkout' ){	 
+	// 	return;
+	// }
+
 	// This condition is added to fix Paypal unpaid bookings 
 	if( isset( $_POST['wp_travel_payment_gateway'] ) && $_POST['wp_travel_payment_gateway'] == 'paypal' ){	
 		$booking_post_type = 'pending-booking';

@@ -394,9 +394,9 @@ class WP_Travel_Post_Types {
 
 		$is_pro_active = class_exists( 'WP_Travel_Pro' ) ? true : false;
 
-		// if( !$is_pro_active ){
-		// 	$migrate_travel_guide = true;
-		// }
+		if( !$is_pro_active ){
+			$migrate_travel_guide = true;
+		}
 
 
 		if ( $migrate_travel_guide ) {

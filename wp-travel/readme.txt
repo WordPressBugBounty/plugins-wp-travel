@@ -4,7 +4,7 @@ Tags: travel, tour-booking, travel-agency, tour-operator, travel-booking
 Requires at least: 6.0.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 12.1.0
+Stable tag: 12.2.0
 License: GPLv3
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
@@ -426,6 +426,22 @@ WP Travel provides live support during standard business hours in the Nepal Time
 Before updating plugin please check ["our latest release notes"](#developers).
 
 == Changelog ==
+
+= 12.2.0 =
+Release Date: 25th November 2026
+
+Fixes:
+* Improved performance by caching trip pricing results to avoid repeated database lookups for the same trip.
+* Improved performance by caching trip pricing category results to avoid repeated lookups.
+* Improved performance by caching trip date results to avoid repeated lookups.
+* Fixed the alignment of toggle buttons and checkboxes in the Trip Edit settings for better compatibility with the latest WordPress version.
+
+Enhancements:
+* Updated date picker fields to automatically follow the date format configured in WordPress Settings.
+* Applied the WordPress Date Format setting to all date picker fields, including Trip page date picker, Recuring Tour Dates info, Tour Start Date, Tour End Date, Date of Birth, and date information displayed on the Checkout page.
+
+**For more details, please refer to our [release note](https://wptravel.io/wp-travel-plugin-v12-2-0-update-release-note).**
+
 
 = 12.1.0 =
 Release Date: 28th October 2026
