@@ -458,6 +458,7 @@ if ( ! class_exists( 'WP_Travel_Email' ) ) {
 			$total_pax = 0;
 			if ( is_array( $items ) && 0 < count( $items ) ) {
 				foreach ( $items as $key => $item ) {
+				
 					$trip_id        = isset( $item['trip_id'] ) ? $item['trip_id'] : 0;
 					$price_key      = isset( $item['price_key'] ) ? $item['price_key'] : '';
 					$arrival_date   = isset( $item['arrival_date'] ) ? $item['arrival_date'] : '';  // date along with time.
@@ -478,6 +479,15 @@ if ( ! class_exists( 'WP_Travel_Email' ) ) {
 					// Total data.
 					$total_pax += $item['pax'];
 				}
+			}
+
+		
+
+			if( isset( $request_data['wp_travel_payment_gateway'] ) && $request_data['wp_travel_payment_gateway'] == 'paypal' ){
+				$trip_id   = ( int ) $request_data['new_trip_id'][0];
+				$price_key = '';
+				$arrival_date = '';
+				$departure_date = '';
 			}
 
 			$first_name       = isset( $request_data['wp_travel_fname_traveller'] ) ? $request_data['wp_travel_fname_traveller'] : array();

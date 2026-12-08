@@ -329,6 +329,11 @@ function wptravel_book_now() {
 		if ( is_array( $meta_val ) ) {
 			$new_meta_value = array();
 			foreach ( $meta_val as $key => $value ) {
+
+				$key = wptravel_sanitize_array_key( $key );
+				if ( '' === $key ) {
+					continue;
+				}
 				if ( is_array( $value ) ) {
 					$new_meta_value[ $key ] = array_map( 'sanitize_text_field', $value );
 					/**

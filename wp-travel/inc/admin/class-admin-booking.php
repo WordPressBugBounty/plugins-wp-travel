@@ -315,7 +315,7 @@ class WP_Travel_Admin_Booking {
 								}
 
 								foreach ( $traveller_fields as $field_group => $field ) {
-									$field['id'] = $field['id'] . '-' . $cart_id . '-' . $i;
+									$field['id'] = $field['id'] . '-' . wptravel_sanitize_array_key( $cart_id ) . '-' . absint( $i );
 
 									$current_field_name   = $field['name'];
 									$current_field_values = get_post_meta( $booking_id, $current_field_name, true );
@@ -333,7 +333,7 @@ class WP_Travel_Admin_Booking {
 										$current_field_value = wptravel_format_ymd_date( $current_field_value, 'm/d/Y' );
 									}
 
-									$field_name       = sprintf( '%s[%s][%d]', $field['name'], $cart_id, $i );
+									$field_name       = sprintf( '%s[%s][%d]', $field['name'], wptravel_sanitize_array_key( $cart_id ), absint( $i ) );
 									$field['name']    = $field_name;
 									$field['default'] = $current_field_value;
 									// Set required false to extra travellers.
@@ -366,7 +366,7 @@ class WP_Travel_Admin_Booking {
 							$field['default'] = $input_val;
 
 							// @since 2.0.1
-							$field_name    = sprintf( '%s[%s][0]', $field['name'], $cart_id );
+							$field_name    = sprintf( '%s[%s][0]', $field['name'], wptravel_sanitize_array_key( $cart_id ) );
 							$field['name'] = $field_name;
 
 							$form_field->init( $field, array( 'single' => true ) )->render();

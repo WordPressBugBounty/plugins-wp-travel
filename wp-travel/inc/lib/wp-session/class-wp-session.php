@@ -80,7 +80,7 @@ final class WP_Session extends Recursive_ArrayAccess {
 			// Update the session expiration if we're past the variant time
 			if ( time() > $this->exp_variant ) {
 				$this->set_expiration();
-				update_option( "_wp_session_expires_{$this->session_id}", $this->expires, '', 'no' );
+				update_option( "_wp_session_expires_{$this->session_id}", $this->expires, false );
 			}
 		} else {
 			$this->session_id = WP_Session_Utils::generate_id();
@@ -195,10 +195,10 @@ final class WP_Session extends Recursive_ArrayAccess {
 		}
 
 		if ( false === get_option( $option_key ) ) {
-			update_option( "_wp_session_{$this->session_id}", $this->container, '', 'no' );
-			update_option( "_wp_session_expires_{$this->session_id}", $this->expires, '', 'no' );
+			update_option( "_wp_session_{$this->session_id}", $this->container, false );
+			update_option( "_wp_session_expires_{$this->session_id}", $this->expires, false );
 		} else {
-			update_option( "_wp_session_{$this->session_id}", $this->container, '', 'no' );
+			update_option( "_wp_session_{$this->session_id}", $this->container, false );
 		}
 	}
 

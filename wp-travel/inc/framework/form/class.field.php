@@ -220,7 +220,6 @@ class WP_Travel_FW_Field {
 			'href' => true,
 			'style' => true
 		);
-		$allow_html[ 'script' ] = array();
 		$allow_html[ 'table' ] = array(
 			'width' => true,
 		);
@@ -315,7 +314,6 @@ class WP_Travel_FW_Field {
 			'id' => true,
 			'style' => true
 		);
-		$allow_html[ 'script' ] = array();
 		$allow_html[ 'h1' ] = array(
 			'class' => true,
 			'id' => true,
@@ -328,10 +326,45 @@ class WP_Travel_FW_Field {
 	private function process_single( $field  ) {
 		$field = $this->verify_arguments( $field );
 		if ( $field ) {
+			$field = $this->escape_field_attributes( $field );
 			$field_init = new $this->field_types[ $field['type'] ]();
 			return $field_init->init( $field )->render( false );
 		}
 		return;
+	}
+
+	/**
+	 * Escape every value that is printed inside an HTML attribute by the field renderers.
+	 *
+	 * @param array $field Verified field arguments.
+	 * @return array
+	 */
+	private function escape_field_attributes( $field ) {
+		foreach ( array( 'id', 'name', 'class' ) as $prop ) {
+			if ( isset( $field[ $prop ] ) && is_scalar( $field[ $prop ] ) ) {
+				$field[ $prop ] = esc_attr( $field[ $prop ] );
+			}
+		}
+		// Value-like defaults only. Select/radio/checkbox compare 'default' with option keys, so leave those alone.
+		$value_types = array( 'text', 'email', 'number', 'hidden', 'date', 'textarea', 'file' );
+		if ( in_array( $field['type'], $value_types, true ) && isset( $field['default'] ) && is_string( $field['default'] ) ) {
+			$field['default'] = esc_attr( $field['default'] );
+		}
+		foreach ( array( 'attributes', 'validations' ) as $group ) {
+			if ( empty( $field[ $group ] ) || ! is_array( $field[ $group ] ) ) {
+				continue;
+			}
+			$clean = array();
+			foreach ( $field[ $group ] as $attr => $attr_val ) {
+				$attr = preg_replace( '/[^A-Za-z0-9_:\-]/', '', (string) $attr );
+				if ( '' === $attr || 0 === stripos( $attr, 'on' ) ) { // Drop empty names and inline event handlers (onclick, onfocus...).
+					continue;
+				}
+				$clean[ $attr ] = is_scalar( $attr_val ) ? esc_attr( $attr_val ) : $attr_val;
+			}
+			$field[ $group ] = $clean;
+		}
+		return $field;
 	}
 
 	function verify_arguments( $field ) {

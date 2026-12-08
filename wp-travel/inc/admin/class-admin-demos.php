@@ -204,6 +204,7 @@ class WP_Travel_Demos_Lists {
             // Cache for 12 hours
             set_transient( $transient_key, $demo_list, 12 * HOUR_IN_SECONDS );
         }
+
         wp_nonce_field( 'wptravel_demo_nonce', 'wptravel_demo_nonce_field' );
 
         ?>

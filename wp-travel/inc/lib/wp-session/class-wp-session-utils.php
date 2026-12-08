@@ -68,8 +68,8 @@ class WP_Session_Utils {
 		$session_id = self::generate_id();
 
 		// Store the session
-		add_option( "_wp_session_{$session_id}", array(), '', 'no' );
-		add_option( "_wp_session_expires_{$session_id}", $expires, '', 'no' );
+		add_option( "_wp_session_{$session_id}", array(), false );
+		add_option( "_wp_session_expires_{$session_id}", $expires, false );
 	}
 
 	/**
@@ -84,9 +84,41 @@ class WP_Session_Utils {
 	public static function delete_old_sessions( $limit = 1000 ) {
 		global $wpdb;
 
-		$count = $wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name LIKE '_wp_session_%'" ) );
+		$limit  = max( 1, min( 5000, absint( $limit ) ) );
+		$cutoff = time() - HOUR_IN_SECONDS; // only sessions expired more than 1 hour ago
 
-		return (int) ( $count / 2 );
+		// Find expired sessions via their expiry rows (never touches active ones).
+		$expired = $wpdb->get_col( $wpdb->prepare(
+			"SELECT option_name FROM {$wpdb->options}
+			WHERE option_name LIKE %s
+			AND option_name REGEXP '^_wp_session_expires_[a-f0-9]{32}$'
+			AND option_value REGEXP '^[0-9]{9,11}$'
+			AND CAST(option_value AS UNSIGNED) < %d
+			ORDER BY option_id ASC
+			LIMIT %d",
+			$wpdb->esc_like( '_wp_session_expires_' ) . '%',
+			$cutoff,
+			$limit
+		) );
+
+		if ( empty( $expired ) ) {
+			return 0;
+		}
+
+		$names = array();
+		foreach ( $expired as $expires_key ) {
+			$id = substr( $expires_key, strlen( '_wp_session_expires_' ) );
+			$names[] = $expires_key;          // expiry row
+			$names[] = "_wp_session_{$id}";   // matching data row
+		}
+
+		$placeholders = implode( ',', array_fill( 0, count( $names ), '%s' ) );
+		$wpdb->query( $wpdb->prepare(
+			"DELETE FROM {$wpdb->options} WHERE option_name IN ($placeholders)",
+			$names
+		) );
+
+		return count( $expired );
 	}
 
 	/**

@@ -194,6 +194,20 @@ function wptravel_marketplace_page() {
 	);
 
 	$themes_fse_data = array(
+		'wens-alpine'     => array(
+			'name'       => __( 'WENS Alpine', 'wp-travel' ),
+			'type'       => 'free',
+			'img_url'    => 'https://wensolutions.com/wp-content/uploads/2026/11/WENS-Alpine-11-27-2026_09_11_AM-1.png',
+			'demo_url'   => 'https://wpdemo.wensolutions.com/wens-alpine/',
+			'detail_url' => 'https://wensolutions.com/themes/wens-alpine/',
+		),
+		'wens-vista'     => array(
+			'name'       => __( 'WENS Vista', 'wp-travel' ),
+			'type'       => 'free',
+			'img_url'    => 'https://wensolutions.com/wp-content/uploads/2026/09/WENS-Vista-09-14-2026_09_38_AM-1.png',
+			'demo_url'   => 'https://wpdemo.wensolutions.com/wens-vista/',
+			'detail_url' => 'https://wensolutions.com/themes/wens-vista/',
+		),
 		'wens-trekx'     => array(
 			'name'       => __( 'WENS TrekX', 'wp-travel' ),
 			'type'       => 'free',

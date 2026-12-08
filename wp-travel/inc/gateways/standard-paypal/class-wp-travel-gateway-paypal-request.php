@@ -6,7 +6,6 @@
  * @author WEN Solutions.
  */
 
-
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -43,6 +42,8 @@ class WP_Travel_Gateway_Paypal_Request {
 		if ( ! $booking_id ) {
 			return;
 		}
+
+		
 		/**
 		 * Before payment process action [ not needed in partial payment ].
 		 * wptravel_update_payment_status_booking_payment() // add/update payment id.
@@ -64,6 +65,7 @@ class WP_Travel_Gateway_Paypal_Request {
 
 			$paypal_args = http_build_query($args, '', '&');
 			$redirect_uri = esc_url( wptravel_get_paypal_redirect_url() ) . '?' . $paypal_args;
+
 		}
 		
 
@@ -129,7 +131,15 @@ class WP_Travel_Gateway_Paypal_Request {
 			$args['handling']             = 0;
 			$args['handling_cart']        = 0;
 			$args['no_shipping']          = 0;
-			$args['notify_url']           = esc_url( add_query_arg( 'wp_travel_listener', 'IPN', home_url( 'index.php' ) ) );
+			// $args['notify_url']           = esc_url(
+			// 	add_query_arg(
+			// 		array(
+			// 			'wp_travel_listener' => 'IPN',
+			// 			'partial'            => true,
+			// 		),
+			// 		home_url( 'index.php' )
+			// 	)
+			// );
 
 			// Cart Item.
 			$agrs_index = 1;
@@ -140,10 +150,6 @@ class WP_Travel_Gateway_Paypal_Request {
 
 			$args[ 'amount_' . $agrs_index ]      = sanitize_text_field( wp_unslash( $_POST['amount'] ) );
 			$args[ 'item_number_' . $agrs_index ] = $booking_id;
-			$args['custom']         = wp_json_encode( array(
-				'booking_id'   => $booking_id,
-				'payment_type' => 'complete_partial',
-			) );
 
 		} elseif ( $items ) {  // Normal Payment.
 			
@@ -155,7 +161,13 @@ class WP_Travel_Gateway_Paypal_Request {
 				if ( 'partial' === $payment_mode ) {
 					$tax = $cart_amounts['tax_partial'];
 				}
-			}			
+			}
+			
+
+			// if ( 'partial' === $payment_mode ) {
+			// 	$discount = isset( $cart_amounts['discount_partial'] ) ? wptravel_get_formated_price( $cart_amounts['discount_partial'] ) : 0;
+			// }
+			
 
 			$args['cmd']                  = '_cart';
 			$args['upload']               = '1';
@@ -188,7 +200,7 @@ class WP_Travel_Gateway_Paypal_Request {
 			$args['handling']             = 0;
 			$args['handling_cart']        = 0;
 			$args['no_shipping']          = 0;
-			$args['notify_url']           = esc_url( add_query_arg( 'wp_travel_listener', 'IPN', home_url( 'index.php' ) ) );
+			// $args['notify_url']           = esc_url( add_query_arg( 'wp_travel_listener', 'IPN', home_url( 'index.php' ) ) );
 
 			// Cart Item.
 			$agrs_index = 1; // Initialize only once
@@ -231,7 +243,7 @@ class WP_Travel_Gateway_Paypal_Request {
 					endforeach;
 
 				}
-				$partial_payout_figure = $item['partial_payout_figure'];
+				$partial_payout_figure = $item['partial_payout_figure'] ?? '';
 			}
 
 			if( isset( $cart_amounts['discount'] ) ){
@@ -249,17 +261,68 @@ class WP_Travel_Gateway_Paypal_Request {
 			$args[ 'quantity_1']  = 1;
 			$args[ 'amount_1' ]    = $payment_amount;
 			$args[ 'item_number_1' ] = $booking_id;
-			$args['custom']         = wp_json_encode( array(
-				'booking_id'   => $booking_id,
-				'payment_mode' => $payment_mode,
-				'user_id'      => get_current_user_id(),
-			) );
+
+			// foreach ( $items as $cart_id => $item ) {
+
+			// 	$trip_id = $item['trip_id'];
+
+			// 	$pax        = 1;
+			// 	$trip_price = $item['trip_price'];
+
+			// 	$item_name  = get_the_title( $trip_id );
+			// 	$trip_code  = wptravel_get_trip_code( $trip_id );
+
+			// 	$price_per = isset( $item['price_key'] ) && ! empty( $item['price_key'] ) 
+			// 		? wptravel_get_pricing_variation_price_per( $trip_id, $item['price_key'] ) 
+			// 		: get_post_meta( $trip_id, 'wp_travel_price_per', true );
+
+			// 	$payment_amount = ( 'partial' === $payment_mode ) 
+			// 		? wptravel_get_formated_price( $item['trip_price_partial'] ) 
+			// 		: wptravel_get_formated_price( $trip_price );
+
+			// 	if ( wptravel_is_react_version_enabled() ) {
+			// 		$partial        = 'partial' === $payment_mode;
+			// 		$trip_price     = wptravel_get_cart_item_price_with_extras( $cart_id, $trip_id, $partial );
+			// 		$payment_amount = wptravel_get_formated_price( $trip_price );
+			// 	}
+
+			// 	if ( 'group' === $price_per ) {
+			// 		$pax = 1;
+			// 	}
+
+			// 	// Build args array
+			// 	$args[ 'item_name_' . $agrs_index ] = $item_name;
+			// 	$args[ 'quantity_' . $agrs_index ]  = $pax;
+			// 	$args[ 'amount_' . $agrs_index ]    = $payment_amount;
+			// 	$args[ 'item_number_' . $agrs_index ] = $trip_id;
+			// 	$args[ 'on0_' . $agrs_index ] = __( 'Trip Code', 'wp-travel' );
+			// 	$args[ 'os0_' . $agrs_index ] = $trip_code;
+			// 	$args[ 'on2_' . $agrs_index ] = __( 'Trip Price', 'wp-travel' );
+			// 	$args[ 'os2_' . $agrs_index ] = $item['trip_price'];
+
+
+			// 	if( class_exists( 'wp_travel_pro' ) ){
+	
+			// 		$args = apply_filters( 'wp_travel_tour_extra_paypal_args', $args, $item, $cart_id, $agrs_index )['args'];
+				
+			// 		$agrs_index = apply_filters( 'wp_travel_tour_extra_paypal_args', $args, $item, $cart_id, $agrs_index )['count'];				
+			// 	}
+				
+			// 	$agrs_index++; // Increment after processing
+			// }
+
 
 		} else {
 			return;
 		}
 
 		$args['option_index_0'] = $agrs_index;
+
+		$unique_payment_id = wp_generate_uuid4();
+
+		update_post_meta( $booking_id, 'unique_std_paypal_tnx_id', $unique_payment_id );
+
+		$args['custom'] = $unique_payment_id;
 	
 
 		return apply_filters( 'wp_travel_paypal_args', $args );

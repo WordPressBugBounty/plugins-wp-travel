@@ -377,6 +377,28 @@ function wptravel_get_dropdown_list( $args = array() ) {
 }
 
 
+/**
+ * Sanitize an array key so it is safe to store and to print inside HTML attributes.
+ * Used for every array key this plugin reads from user input (querystrings, POST
+ * data, cart/traveller group ids, repeater field indices, etc). Integer keys are
+ * returned as-is. Only letters, numbers, dash and underscore are allowed in string
+ * keys - every key in this plugin's own arrays fits that shape (field names, nonces,
+ * generated cart ids, numeric repeater indices), so an allowlist is safe here and is
+ * harder to bypass than a blocklist (CVE-2026-120680).
+ *
+ * @param string|int $key Array key.
+ * @return string|int
+ */
+
+
+function wptravel_sanitize_array_key( $key ) {
+	if ( is_int( $key ) ) {
+		return $key;
+	}
+
+	return sanitize_key( (string) $key );
+}
+
 function wptravel_sanitize_array( $array, $wp_kses_post = false ) {
 
 	if ( is_string( $array ) || is_null( $array ) ) {
@@ -391,7 +413,17 @@ function wptravel_sanitize_array( $array, $wp_kses_post = false ) {
 
 	} elseif ( is_array( $array ) || is_object( $array ) ) {
 
-		foreach ( $array as $key => &$value ) {
+		$was_object = is_object( $array );
+		$source     = (array) $array;
+		$array      = array();
+
+		foreach ( $source as $raw_key => $value ) {
+
+
+			$key = wptravel_sanitize_array_key( $raw_key );
+			if ( '' === $key && '' !== (string) $raw_key ) {
+				continue;
+			}
 
 			if ( is_object( $value ) ) {
 				$value = (array) $value;
@@ -412,6 +444,12 @@ function wptravel_sanitize_array( $array, $wp_kses_post = false ) {
 					$value = sanitize_text_field( $value );
 				}
 			}
+
+			$array[ $key ] = $value;
+		}
+
+		if ( $was_object ) {
+			$array = (object) $array;
 		}
 	}
 
@@ -2951,7 +2989,7 @@ function wptravel_view_booking_details_table( $booking_id, $hide_payment_column 
 						foreach ( $fname as $cart_id => $first_names ) :
 							if ( is_array( $first_names ) && count( $first_names ) > 0 ) :
 								if( $settings['enable_woo_checkout'] == 'no' ){ 
-									$trip_id = $order_items_data[ $cart_id ]['trip_id'];
+									$trip_id = isset( $order_items_data[ $cart_id ] ) ? $order_items_data[ $cart_id ]['trip_id'] : '';
 								}
 								
 								?>
@@ -3281,7 +3319,7 @@ function wptravel_view_payment_details_table( $booking_id ) {
 	if ( ! $booking_id ) {
 		return;
 	}
-	$strings = WpTravel_Helpers_Strings::get();	
+	// $strings = WpTravel_Helpers_Strings::get();	
 	$payment_price_detail = isset( $payment_price_detail['payment_price_detail'] ) ? $payment_price_detail['payment_price_detail'] : [];
 	$date_txt 			= isset( $payment_price_detail['date'] ) ? $payment_price_detail['date'] : apply_filters( 'wp_invc_date', 'Date' );
 	$payment_id_txt 	= isset( $payment_price_detail['payment_id'] ) ? $payment_price_detail['payment_id'] : apply_filters( 'wp_invc_payment_id', 'Payment ID / Txn ID' );
